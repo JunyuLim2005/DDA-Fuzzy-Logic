@@ -8,8 +8,9 @@ public enum EnemyType { normal, elite, boss }
 [System.Serializable]
 public class Enemy
 {
-    public GameObject prefab;
     public string name;
+    public GameObject prefab;
+    
     public EnemyType type;
     public List<EnemyState> enemyStateList = new List<EnemyState>();
 

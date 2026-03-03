@@ -1,5 +1,6 @@
-using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class WaveManager : MonoBehaviour
 {
@@ -13,6 +14,14 @@ public class WaveManager : MonoBehaviour
     [Header("Fuzzy Rules")]
     public List<FuzzyRule> rules = new List<FuzzyRule>();
 
+    [Header("Wave Settings")]
+    public int currentWave = 1;
+    public int baseEnemyCount = 10;
+    public int increasePerWave = 3;
+
+    [Header("Spawn Settings")]
+    public List<Transform> spawnPoints;
+
     [Header("Difficulty Output Values")]
     public float easyMultiplier = 0.8f;
     public float normalMultiplier = 1.0f;
@@ -24,6 +33,13 @@ public class WaveManager : MonoBehaviour
     // =========================
     // START WAVE
     // =========================
+
+    void Start()
+    {
+        Debug.Log("Wave Start Called");
+        StartWave();
+        GenerateWaveEnemies();
+    }
     public void StartWave()
     {
         currentDifficulty = CalculateDifficulty();
@@ -141,5 +157,100 @@ public class WaveManager : MonoBehaviour
                 state.varValue = state.baseValue * multiplier;
             }
         }
+    }
+
+    public void GenerateWaveEnemies()
+    {
+        int totalCount = baseEnemyCount +
+                         (currentWave - 1) * increasePerWave;
+
+        // 乘上 fuzzy difficulty
+        totalCount = Mathf.RoundToInt(totalCount * currentDifficulty);
+
+        bool isBossWave = currentWave % 5 == 0;
+
+        int normalCount = 0;
+        int eliteCount = 0;
+        int bossCount = 0;
+
+        if (isBossWave)
+        {
+            normalCount = Mathf.RoundToInt(totalCount * Random.Range(0.5f, 0.75f));
+            eliteCount = Mathf.RoundToInt(totalCount * Random.Range(0.2f, 0.4f));
+            bossCount = totalCount - normalCount - eliteCount;
+        }
+        else
+        {
+            normalCount = Mathf.RoundToInt(totalCount * Random.Range(0.5f, 0.75f));
+            eliteCount = totalCount - normalCount;
+            bossCount = 0;
+        }
+
+        SpawnByType(EnemyType.normal, normalCount);
+        SpawnByType(EnemyType.elite, eliteCount);
+        SpawnByType(EnemyType.boss, bossCount);
+    }
+
+    public void SpawnByType(EnemyType type, int count)
+    {
+        StartCoroutine(SpawnRoutine(type, count));
+    }
+
+    IEnumerator SpawnRoutine(EnemyType type, int count)
+    {
+        if (count <= 0)
+            yield break;
+
+        List<Enemy> typeEnemies =
+            enemyManager.enemyList.FindAll(e => e.type == type);
+
+        if (typeEnemies.Count == 0)
+            yield break;
+
+        for (int i = 0; i < count; i++)
+        {
+            Enemy randomEnemy =
+                typeEnemies[Random.Range(0, typeEnemies.Count)];
+
+            Vector3 spawnPos = GetSpawnPoint();
+
+            Vector2 randomCircle = Random.insideUnitCircle * 2f;
+
+            spawnPos.x += randomCircle.x;
+            spawnPos.z += randomCircle.y;
+
+            Instantiate(randomEnemy.prefab, spawnPos, Quaternion.identity);
+
+            // 如果你有路径系统可以在这里设定
+            // enemyObj.GetComponent<EnemyMovement>().SetPath(path);
+
+            yield return new WaitForSeconds(GetSpawnInterval(type));
+        }
+    }
+
+    float GetSpawnInterval(EnemyType type)
+    {
+        float baseInterval = 1f;
+
+        switch (type)
+        {
+            case EnemyType.normal:
+                baseInterval = 0.5f;
+                break;
+            case EnemyType.elite:
+                baseInterval = 1.2f;
+                break;
+            case EnemyType.boss:
+                baseInterval = 3f;
+                break;
+        }
+
+        return baseInterval / currentDifficulty;
+    }
+
+    Vector3 GetSpawnPoint()
+    {
+        int index = Random.Range(0, spawnPoints.Count);
+        return spawnPoints[index].position;
     }
 }
