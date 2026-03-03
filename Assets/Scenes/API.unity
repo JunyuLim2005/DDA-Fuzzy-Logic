@@ -497,23 +497,70 @@ MonoBehaviour:
   fuzzyInputs:
   - playerStateName: HP
     low:
-      fuzzyType: 0
+      fuzzyType: 1
       a: 0
       b: 0
-      c: 0
-      d: 0
+      c: 30
+      d: 50
     medium:
       fuzzyType: 0
-      a: 0
-      b: 0
-      c: 0
+      a: 30
+      b: 50
+      c: 70
       d: 0
     high:
-      fuzzyType: 0
+      fuzzyType: 1
+      a: 50
+      b: 70
+      c: 100
+      d: 100
+  - playerStateName: Coin
+    low:
+      fuzzyType: 1
       a: 0
       b: 0
-      c: 0
+      c: 15
+      d: 30
+    medium:
+      fuzzyType: 0
+      a: 15
+      b: 35
+      c: 50
       d: 0
+    high:
+      fuzzyType: 1
+      a: 50
+      b: 70
+      c: 100
+      d: 100
+  - playerStateName: Wave
+    low:
+      fuzzyType: 1
+      a: 1
+      b: 1
+      c: 5
+      d: 8
+    medium:
+      fuzzyType: 0
+      a: 5
+      b: 10
+      c: 15
+      d: 0
+    high:
+      fuzzyType: 1
+      a: 12
+      b: 15
+      c: 20
+      d: 20
+  rules:
+  - ruleName: Start Phase
+    conditions:
+    - inputIndex: 0
+      level: 0
+    - inputIndex: 2
+      level: 0
+    operatorType: 0
+    output: 0
   easyMultiplier: 0.8
   normalMultiplier: 1
   hardMultiplier: 1.3
