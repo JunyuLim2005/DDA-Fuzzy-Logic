@@ -212,12 +212,19 @@ public class WaveManager : MonoBehaviour
             Enemy randomEnemy =
                 typeEnemies[Random.Range(0, typeEnemies.Count)];
 
-            Vector3 spawnPos = GetSpawnPoint();
+            Vector3 spawnPos;
+            int attempts = 0;
 
-            Vector2 randomCircle = Random.insideUnitCircle * 2f;
+            do
+            {
+                spawnPos = GetSpawnPoint();
+                Vector2 offset = Random.insideUnitCircle * 2f;
+                spawnPos.x += offset.x;
+                spawnPos.z += offset.y;
 
-            spawnPos.x += randomCircle.x;
-            spawnPos.z += randomCircle.y;
+                attempts++;
+
+            } while (Physics.CheckSphere(spawnPos, 0.5f) && attempts < 10);
 
             Instantiate(randomEnemy.prefab, spawnPos, Quaternion.identity);
 
