@@ -15,12 +15,12 @@ public class WaveManager : MonoBehaviour
     public List<FuzzyRule> rules = new List<FuzzyRule>();
 
     [Header("Wave Settings")]
-    public int currentWave = 1;
     public int baseEnemyCount = 10;
     public int increasePerWave = 3;
 
     [Header("Spawn Settings")]
     public List<Transform> spawnPoints;
+    private List<GameObject> spawnedEnemies = new List<GameObject>();
 
     [Header("Difficulty Output Values")]
     public float easyMultiplier = 0.8f;
@@ -40,6 +40,65 @@ public class WaveManager : MonoBehaviour
         StartWave();
         GenerateWaveEnemies();
     }
+
+    void Update()
+    {
+        // ===== Wave +1 =====
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            ClearAllEnemies();
+            var waveState = playerStateManager.FindPlayerState("Wave");
+
+            if (waveState != null)
+            {
+                waveState.varValue++;
+            }
+            Debug.Log("Wave : " + waveState);
+
+            StartWave();
+            GenerateWaveEnemies();
+        }
+
+        // ===== 加钱 =====
+        if (Input.GetKeyDown(KeyCode.Equals))
+        {
+            ModifyPlayerState("Coin", 50f);
+        }
+
+        // ===== 减钱 =====
+        if (Input.GetKeyDown(KeyCode.Minus))
+        {
+            ModifyPlayerState("Coin", -50f);
+        }
+
+        // ===== 加血 =====
+        if (Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            ModifyPlayerState("HP", 10f);
+        }
+
+        // ===== 扣血 =====
+        if (Input.GetKeyDown(KeyCode.DownArrow))
+        {
+            ModifyPlayerState("HP", -10f);
+        }
+    }
+
+    void ModifyPlayerState(string stateName, float amount)
+    {
+        var state = playerStateManager.FindPlayerState(stateName);
+
+        if (state == null)
+        {
+            Debug.LogWarning("State not found: " + stateName);
+            return;
+        }
+
+        state.varValue += amount;
+
+        Debug.Log(stateName + " changed to: " + state.varValue);
+    }
+
     public void StartWave()
     {
         currentDifficulty = CalculateDifficulty();
@@ -48,9 +107,6 @@ public class WaveManager : MonoBehaviour
         Debug.Log("Wave Difficulty Multiplier: " + currentDifficulty);
     }
 
-    // =========================
-    // CONDITION EVALUATION
-    // =========================
     float EvaluateCondition(FuzzyCondition condition)
     {
         if (condition.inputIndex < 0 || condition.inputIndex >= fuzzyInputs.Count)
@@ -79,9 +135,6 @@ public class WaveManager : MonoBehaviour
         return 0f;
     }
 
-    // =========================
-    // RULE EVALUATION
-    // =========================
     float EvaluateRule(FuzzyRule rule)
     {
         if (rule.conditions.Count == 0)
@@ -102,9 +155,6 @@ public class WaveManager : MonoBehaviour
         return result;
     }
 
-    // =========================
-    // DIFFICULTY CALCULATION
-    // =========================
     float CalculateDifficulty()
     {
         List<float> outputs = new List<float>();
@@ -142,9 +192,6 @@ public class WaveManager : MonoBehaviour
         return FuzzyCalculation.DefuzzifyCentroid(outputs, strengths);
     }
 
-    // =========================
-    // APPLY TO ENEMIES
-    // =========================
     void ApplyDifficultyToEnemies(float multiplier)
     {
         if (enemyManager == null)
@@ -161,13 +208,14 @@ public class WaveManager : MonoBehaviour
 
     public void GenerateWaveEnemies()
     {
+        int currentwave = GetCurrentWave();
         int totalCount = baseEnemyCount +
-                         (currentWave - 1) * increasePerWave;
+                         (currentwave - 1) * increasePerWave;
 
         // 乘上 fuzzy difficulty
         totalCount = Mathf.RoundToInt(totalCount * currentDifficulty);
 
-        bool isBossWave = currentWave % 5 == 0;
+        bool isBossWave = currentwave % 5 == 0;
 
         int normalCount = 0;
         int eliteCount = 0;
@@ -226,7 +274,9 @@ public class WaveManager : MonoBehaviour
 
             } while (Physics.CheckSphere(spawnPos, 0.5f) && attempts < 10);
 
-            Instantiate(randomEnemy.prefab, spawnPos, Quaternion.identity);
+            GameObject enemyObj = Instantiate(randomEnemy.prefab,spawnPos,Quaternion.identity);
+
+            spawnedEnemies.Add(enemyObj);
 
             // 如果你有路径系统可以在这里设定
             // enemyObj.GetComponent<EnemyMovement>().SetPath(path);
@@ -259,5 +309,21 @@ public class WaveManager : MonoBehaviour
     {
         int index = Random.Range(0, spawnPoints.Count);
         return spawnPoints[index].position;
+    }
+
+    void ClearAllEnemies()
+    {
+        foreach (GameObject enemy in spawnedEnemies)
+        {
+            if (enemy != null)
+                Destroy(enemy);
+        }
+
+        spawnedEnemies.Clear();
+    }
+
+    int GetCurrentWave()
+    {
+        return (int)playerStateManager.FindPlayerState("Wave").varValue;
     }
 }
