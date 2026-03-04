@@ -30,13 +30,8 @@ public class WaveManager : MonoBehaviour
     [Header("Debug")]
     public float currentDifficulty;
 
-    // =========================
-    // START WAVE
-    // =========================
-
     void Start()
     {
-        Debug.Log("Wave Start Called");
         StartWave();
         GenerateWaveEnemies();
     }
@@ -44,13 +39,8 @@ public class WaveManager : MonoBehaviour
     {
         currentDifficulty = CalculateDifficulty();
         ApplyDifficultyToEnemies(currentDifficulty);
-
-        Debug.Log("Wave Difficulty Multiplier: " + currentDifficulty);
     }
 
-    // =========================
-    // CONDITION EVALUATION
-    // =========================
     float EvaluateCondition(FuzzyCondition condition)
     {
         if (condition.inputIndex < 0 || condition.inputIndex >= fuzzyInputs.Count)
@@ -79,9 +69,6 @@ public class WaveManager : MonoBehaviour
         return 0f;
     }
 
-    // =========================
-    // RULE EVALUATION
-    // =========================
     float EvaluateRule(FuzzyRule rule)
     {
         if (rule.conditions.Count == 0)
@@ -102,9 +89,6 @@ public class WaveManager : MonoBehaviour
         return result;
     }
 
-    // =========================
-    // DIFFICULTY CALCULATION
-    // =========================
     float CalculateDifficulty()
     {
         List<float> outputs = new List<float>();
@@ -142,9 +126,6 @@ public class WaveManager : MonoBehaviour
         return FuzzyCalculation.DefuzzifyCentroid(outputs, strengths);
     }
 
-    // =========================
-    // APPLY TO ENEMIES
-    // =========================
     void ApplyDifficultyToEnemies(float multiplier)
     {
         if (enemyManager == null)
@@ -227,10 +208,6 @@ public class WaveManager : MonoBehaviour
             } while (Physics.CheckSphere(spawnPos, 0.5f) && attempts < 10);
 
             Instantiate(randomEnemy.prefab, spawnPos, Quaternion.identity);
-
-            // 如果你有路径系统可以在这里设定
-            // enemyObj.GetComponent<EnemyMovement>().SetPath(path);
-
             yield return new WaitForSeconds(GetSpawnInterval(type));
         }
     }
