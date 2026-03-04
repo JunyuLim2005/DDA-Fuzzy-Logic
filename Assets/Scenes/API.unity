@@ -177,6 +177,19 @@ MonoBehaviour:
       baseValue: 1
   - name: Hobgoblin
     prefab: {fileID: 165622, guid: af3d53329e43c99478d47eb6e1a5b0e3, type: 3}
+    type: 1
+    enemyStateList:
+    - varName: HP
+      varValue: 60
+      baseValue: 60
+    - varName: RunSpeed
+      varValue: 6
+      baseValue: 6
+    - varName: DamageGiven
+      varValue: 1
+      baseValue: 1
+  - name: Troll
+    prefab: {fileID: 196320, guid: 96fbdae576d296c46a5a7198cf78f24a, type: 3}
     type: 2
     enemyStateList:
     - varName: HP
