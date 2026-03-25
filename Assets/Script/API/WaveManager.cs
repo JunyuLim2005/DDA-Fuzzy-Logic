@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Burst.Intrinsics;
 using UnityEngine;
+using static UnityEngine.Rendering.DebugUI.Table;
 
 public class WaveManager : MonoBehaviour
 {
@@ -17,10 +19,12 @@ public class WaveManager : MonoBehaviour
     [Header("Wave Settings")]
     public int baseEnemyCount = 10;
     public int increasePerWave = 3;
+    public int currentEnemyCount = 0;
 
     [Header("Spawn Settings")]
     public List<Transform> spawnPoints;
     private List<GameObject> spawnedEnemies = new List<GameObject>();
+    private int spawnIndex = 0;
 
     [Header("Difficulty Output Values")]
     public float easyMultiplier = 0.8f;
@@ -101,6 +105,7 @@ public class WaveManager : MonoBehaviour
 
     public void StartWave()
     {
+        spawnIndex = 0;
         currentDifficulty = CalculateDifficulty();
         ApplyDifficultyToEnemies(currentDifficulty);
 
@@ -209,11 +214,10 @@ public class WaveManager : MonoBehaviour
     public void GenerateWaveEnemies()
     {
         int currentwave = GetCurrentWave();
-        int totalCount = baseEnemyCount +
+        currentEnemyCount = baseEnemyCount +
                          (currentwave - 1) * increasePerWave;
 
-        // 乘上 fuzzy difficulty
-        totalCount = Mathf.RoundToInt(totalCount * currentDifficulty);
+        currentEnemyCount = Mathf.RoundToInt(currentEnemyCount * currentDifficulty);
 
         bool isBossWave = currentwave % 5 == 0;
 
@@ -223,16 +227,18 @@ public class WaveManager : MonoBehaviour
 
         if (isBossWave)
         {
-            normalCount = Mathf.RoundToInt(totalCount * Random.Range(0.5f, 0.75f));
-            eliteCount = Mathf.RoundToInt(totalCount * Random.Range(0.2f, 0.4f));
-            bossCount = totalCount - normalCount - eliteCount;
+            normalCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.5f, 0.75f));
+            eliteCount =  Mathf.RoundToInt(currentEnemyCount * Random.Range(0.2f, 0.4f));
+            bossCount = currentEnemyCount - normalCount - eliteCount;
         }
         else
         {
-            normalCount = Mathf.RoundToInt(totalCount * Random.Range(0.5f, 0.75f));
-            eliteCount = totalCount - normalCount;
+            normalCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.5f, 0.75f));
+            eliteCount = currentEnemyCount - normalCount;
             bossCount = 0;
         }
+
+        currentEnemyCount = normalCount + eliteCount + bossCount;
 
         SpawnByType(EnemyType.normal, normalCount);
         SpawnByType(EnemyType.elite, eliteCount);
@@ -266,20 +272,18 @@ public class WaveManager : MonoBehaviour
             do
             {
                 spawnPos = GetSpawnPoint();
-                Vector2 offset = Random.insideUnitCircle * 2f;
-                spawnPos.x += offset.x;
-                spawnPos.z += offset.y;
 
                 attempts++;
 
             } while (Physics.CheckSphere(spawnPos, 0.5f) && attempts < 10);
 
             GameObject enemyObj = Instantiate(randomEnemy.prefab,spawnPos,Quaternion.identity);
-
+            Collider col = enemyObj.GetComponent<Collider>();
+            if (col != null)
+            {
+                enemyObj.transform.position = new Vector3(spawnPos.x, spawnPos.y , spawnPos.z);
+            }
             spawnedEnemies.Add(enemyObj);
-
-            // 如果你有路径系统可以在这里设定
-            // enemyObj.GetComponent<EnemyMovement>().SetPath(path);
 
             yield return new WaitForSeconds(GetSpawnInterval(type));
         }
@@ -308,8 +312,35 @@ public class WaveManager : MonoBehaviour
     Vector3 GetSpawnPoint()
     {
         int index = Random.Range(0, spawnPoints.Count);
-        return spawnPoints[index].position;
+        Vector3 basePos = spawnPoints[index].position;
+
+        float spacing = 2.5f;
+        int cols = 8;  // wider formation
+
+        int row = spawnIndex / cols;
+        int col = spawnIndex % cols;
+
+        // Center horizontally
+        float offsetX = (col - cols / 2f) * spacing;
+        float offsetZ = row * spacing;
+
+        // Alternate rows offset (staggered like real army formation)
+        if (row % 2 == 1)
+            offsetX += spacing * 0.5f;
+
+        // Small jitter so it looks natural not robotic
+        offsetX += Random.Range(-0.3f, 0.3f);
+        offsetZ += Random.Range(-0.3f, 0.3f);
+
+        spawnIndex++;
+
+        return new Vector3(
+            basePos.x + offsetX,
+            basePos.y,
+            basePos.z + offsetZ
+        );
     }
+
 
     void ClearAllEnemies()
     {
@@ -325,5 +356,12 @@ public class WaveManager : MonoBehaviour
     int GetCurrentWave()
     {
         return (int)playerStateManager.FindPlayerState("Wave").varValue;
+    }
+
+    IEnumerator EnablePhysicsAfterDelay(Rigidbody rb, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (rb != null)
+            rb.isKinematic = false;
     }
 }

@@ -746,11 +746,12 @@ MonoBehaviour:
     output: 1
   baseEnemyCount: 10
   increasePerWave: 3
+  currentEnemyCount: 0
   spawnPoints:
   - {fileID: 1761718885}
   easyMultiplier: 0.5
   normalMultiplier: 1
-  hardMultiplier: 1.5
+  hardMultiplier: 2
   currentDifficulty: 0
 --- !u!4 &1519513639
 Transform:
