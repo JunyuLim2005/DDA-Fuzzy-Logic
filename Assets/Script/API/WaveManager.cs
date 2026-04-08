@@ -20,6 +20,7 @@ public class WaveManager : MonoBehaviour
     public int baseEnemyCount = 10;
     public int increasePerWave = 3;
     public int currentEnemyCount = 0;
+    public int currentEnemySpawn = 0;
 
     [Header("Spawn Settings")]
     public List<Transform> spawnPoints;
@@ -63,25 +64,21 @@ public class WaveManager : MonoBehaviour
             GenerateWaveEnemies();
         }
 
-        // ===== ¼ÓÇ® =====
         if (Input.GetKeyDown(KeyCode.Equals))
         {
             ModifyPlayerState("Coin", 50f);
         }
 
-        // ===== ¼õÇ® =====
         if (Input.GetKeyDown(KeyCode.Minus))
         {
             ModifyPlayerState("Coin", -50f);
         }
 
-        // ===== ¼ÓÑª =====
         if (Input.GetKeyDown(KeyCode.UpArrow))
         {
             ModifyPlayerState("HP", 10f);
         }
 
-        // ===== ¿ÛÑª =====
         if (Input.GetKeyDown(KeyCode.DownArrow))
         {
             ModifyPlayerState("HP", -10f);
@@ -106,6 +103,7 @@ public class WaveManager : MonoBehaviour
     public void StartWave()
     {
         spawnIndex = 0;
+        currentEnemySpawn = 0;
         currentDifficulty = CalculateDifficulty();
         ApplyDifficultyToEnemies(currentDifficulty);
 
@@ -142,22 +140,27 @@ public class WaveManager : MonoBehaviour
 
     float EvaluateRule(FuzzyRule rule)
     {
-        if (rule.conditions.Count == 0)
-            return 0f;
+        if (rule.groups.Count == 0) return 0f;
 
-        float result = EvaluateCondition(rule.conditions[0]);
+        float ruleResult = 0f; // Groups are OR-ed, so start at 0
 
-        for (int i = 1; i < rule.conditions.Count; i++)
+        foreach (var group in rule.groups)
         {
-            float conditionValue = EvaluateCondition(rule.conditions[i]);
+            if (group.conditions.Count == 0) continue;
 
-            if (rule.operatorType == FuzzyOperator.AND)
-                result = Mathf.Min(result, conditionValue);
-            else
-                result = Mathf.Max(result, conditionValue);
+            // AND all conditions inside this group
+            float groupResult = EvaluateCondition(group.conditions[0]);
+
+            for (int i = 1; i < group.conditions.Count; i++)
+            {
+                groupResult = Mathf.Min(groupResult, EvaluateCondition(group.conditions[i]));
+            }
+
+            // OR the group result into the rule result
+            ruleResult = Mathf.Max(ruleResult, groupResult);
         }
 
-        return result;
+        return ruleResult;
     }
 
     float CalculateDifficulty()
@@ -214,9 +217,7 @@ public class WaveManager : MonoBehaviour
     public void GenerateWaveEnemies()
     {
         int currentwave = GetCurrentWave();
-        currentEnemyCount = baseEnemyCount +
-                         (currentwave - 1) * increasePerWave;
-
+        currentEnemyCount = baseEnemyCount + (currentwave - 1) * increasePerWave;
         currentEnemyCount = Mathf.RoundToInt(currentEnemyCount * currentDifficulty);
 
         bool isBossWave = currentwave % 5 == 0;
@@ -228,7 +229,7 @@ public class WaveManager : MonoBehaviour
         if (isBossWave)
         {
             normalCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.5f, 0.75f));
-            eliteCount =  Mathf.RoundToInt(currentEnemyCount * Random.Range(0.2f, 0.4f));
+            eliteCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.2f, 0.4f));
             bossCount = currentEnemyCount - normalCount - eliteCount;
         }
         else
@@ -238,13 +239,33 @@ public class WaveManager : MonoBehaviour
             bossCount = 0;
         }
 
+        // Check which types actually have prefabs available
+        bool hasNormal = enemyManager.enemyList.Exists(e => e.type == EnemyType.normal);
+        bool hasElite = enemyManager.enemyList.Exists(e => e.type == EnemyType.elite);
+        bool hasBoss = enemyManager.enemyList.Exists(e => e.type == EnemyType.boss);
+
+        // Redistribute counts from missing types to available types
+        int leftover = 0;
+
+        if (!hasNormal) { leftover += normalCount; normalCount = 0; }
+        if (!hasElite) { leftover += eliteCount; eliteCount = 0; }
+        if (!hasBoss) { leftover += bossCount; bossCount = 0; }
+
+        // Spread leftover to available types, priority: normal > elite > boss
+        if (leftover > 0)
+        {
+            if (hasNormal) { normalCount += leftover; leftover = 0; }
+            else if (hasElite) { eliteCount += leftover; leftover = 0; }
+            else if (hasBoss) { bossCount += leftover; leftover = 0; }
+            else Debug.LogWarning("No enemy types available to redistribute " + leftover + " enemies!");
+        }
+
         currentEnemyCount = normalCount + eliteCount + bossCount;
 
         SpawnByType(EnemyType.normal, normalCount);
         SpawnByType(EnemyType.elite, eliteCount);
         SpawnByType(EnemyType.boss, bossCount);
     }
-
     public void SpawnByType(EnemyType type, int count)
     {
         StartCoroutine(SpawnRoutine(type, count));
@@ -284,6 +305,7 @@ public class WaveManager : MonoBehaviour
                 enemyObj.transform.position = new Vector3(spawnPos.x, spawnPos.y , spawnPos.z);
             }
             spawnedEnemies.Add(enemyObj);
+            currentEnemySpawn++;
 
             yield return new WaitForSeconds(GetSpawnInterval(type));
         }
