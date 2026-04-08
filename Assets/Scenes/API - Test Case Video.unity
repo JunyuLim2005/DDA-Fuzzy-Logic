@@ -189,7 +189,7 @@ MonoBehaviour:
       varValue: 3
       baseValue: 3
   - name: HobGoblin
-    prefab: {fileID: 100092, guid: d4522b4f353f17142915782c04c3d8bd, type: 3}
+    prefab: {fileID: 165622, guid: af3d53329e43c99478d47eb6e1a5b0e3, type: 3}
     type: 1
     enemyStateList:
     - varName: HP
@@ -543,7 +543,7 @@ Transform:
   m_GameObject: {fileID: 823793011}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 331}
+  m_LocalPosition: {x: 32, y: 150, z: 8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
