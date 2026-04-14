@@ -35,9 +35,21 @@ public class WaveManager : MonoBehaviour
     [Header("Debug")]
     public float currentDifficulty;
 
-    // =========================
-    // START WAVE
-    // =========================
+    [Header("UI")]
+    public UIManager uiManager;
+
+    public void StartWave()
+    {
+        spawnIndex = 0;
+        currentEnemySpawn = 0;
+        currentDifficulty = CalculateDifficulty();
+        ApplyDifficultyToEnemies(currentDifficulty);
+
+        if (uiManager != null)
+            uiManager.OnWaveStart(); // rebuilds rows with new stat values
+
+        Debug.Log("Wave Difficulty Multiplier: " + currentDifficulty);
+    }
 
     void Start()
     {
@@ -98,16 +110,6 @@ public class WaveManager : MonoBehaviour
         state.varValue += amount;
 
         Debug.Log(stateName + " changed to: " + state.varValue);
-    }
-
-    public void StartWave()
-    {
-        spawnIndex = 0;
-        currentEnemySpawn = 0;
-        currentDifficulty = CalculateDifficulty();
-        ApplyDifficultyToEnemies(currentDifficulty);
-
-        Debug.Log("Wave Difficulty Multiplier: " + currentDifficulty);
     }
 
     float EvaluateCondition(FuzzyCondition condition)
