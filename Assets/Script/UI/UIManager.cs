@@ -1,7 +1,10 @@
-using UnityEngine;
-using UnityEngine.UI;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.UIElements;
+using static UnityEngine.Rendering.DebugUI.Table;
 
 public class UIManager : MonoBehaviour
 {
@@ -43,7 +46,7 @@ public class UIManager : MonoBehaviour
         UpdateWaveInfo();
     }
 
-    void BuildPlayerRows()
+void BuildPlayerRows()
     {
         foreach (var row in playerRows)
             if (row != null) Destroy(row);
@@ -62,9 +65,11 @@ public class UIManager : MonoBehaviour
                 texts[0].text = state.varName;
                 texts[1].text = state.varValue.ToString("F1");
             }
-
             playerRows.Add(row);
         }
+
+        // Force layout rebuild
+        LayoutRebuilder.ForceRebuildLayoutImmediate(playerStatsContainer.GetComponent<RectTransform>());
     }
 
     void UpdatePlayerStatValues()
@@ -87,6 +92,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+
     void BuildEnemyRows()
     {
         foreach (var row in enemyRows)
@@ -104,16 +110,16 @@ public class UIManager : MonoBehaviour
             if (texts.Length >= 2)
             {
                 texts[0].text = enemy.name + "  [" + enemy.type.ToString() + "]";
-
                 EnemyState hpState = enemy.enemyStateList.Find(s => s.varName == "HP");
                 texts[1].text = hpState != null
-                    ? "HP: " + hpState.varValue.ToString("F1")   
-                    + " / " + hpState.baseValue.ToString("F1")   
+                    ? "HP: " + hpState.varValue.ToString("F1") + " / " + hpState.baseValue.ToString("F1")
                     : "HP: -";
             }
-
             enemyRows.Add(row);
         }
+
+        // Force layout rebuild
+        LayoutRebuilder.ForceRebuildLayoutImmediate(enemyListContainer.GetComponent<RectTransform>());
     }
 
     void UpdateEnemyStatValues()

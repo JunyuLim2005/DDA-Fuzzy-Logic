@@ -168,7 +168,7 @@ public class WaveManager : MonoBehaviour
 
     float CalculateDifficulty()
     {
-        // Debug — print all input values
+        // Debug ?print all input values
         foreach (var input in fuzzyInputs)
         {
             var state = playerStateManager.FindPlayerState(input.playerStateName);
