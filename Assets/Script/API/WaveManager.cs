@@ -38,6 +38,10 @@ public class WaveManager : MonoBehaviour
     [Header("UI")]
     public UIManager uiManager;
 
+    private void Awake()
+    {
+        
+    }
     public void StartWave()
     {
         spawnIndex = 0;
@@ -60,17 +64,14 @@ public class WaveManager : MonoBehaviour
 
     void Update()
     {
-        // ===== Wave +1 =====
         if (Input.GetKeyDown(KeyCode.Space))
         {
+            StopAllCoroutines(); 
             ClearAllEnemies();
-            var waveState = playerStateManager.FindPlayerState("Wave");
 
+            var waveState = playerStateManager.FindPlayerState("Wave");
             if (waveState != null)
-            {
                 waveState.varValue++;
-            }
-            Debug.Log("Wave : " + waveState);
 
             StartWave();
             GenerateWaveEnemies();
@@ -167,29 +168,29 @@ public class WaveManager : MonoBehaviour
 
     float CalculateDifficulty()
     {
+        // Debug — print all input values
+        foreach (var input in fuzzyInputs)
+        {
+            var state = playerStateManager.FindPlayerState(input.playerStateName);
+            Debug.Log($"FuzzyInput '{input.playerStateName}' = {(state != null ? state.varValue : -999)}");
+        }
+
         List<float> outputs = new List<float>();
         List<float> strengths = new List<float>();
 
         foreach (var rule in rules)
         {
             float strength = EvaluateRule(rule);
+            Debug.Log($"Rule '{rule.ruleName}' strength = {strength}  output = {rule.output}");
 
-            if (strength <= 0f)
-                continue;
+            if (strength <= 0f) continue;
 
             float outputValue = 0f;
-
             switch (rule.output)
             {
-                case FuzzyLevel.Low:
-                    outputValue = easyMultiplier;
-                    break;
-                case FuzzyLevel.Medium:
-                    outputValue = normalMultiplier;
-                    break;
-                case FuzzyLevel.High:
-                    outputValue = hardMultiplier;
-                    break;
+                case FuzzyLevel.Low: outputValue = easyMultiplier; break;
+                case FuzzyLevel.Medium: outputValue = normalMultiplier; break;
+                case FuzzyLevel.High: outputValue = hardMultiplier; break;
             }
 
             outputs.Add(outputValue);
@@ -197,11 +198,13 @@ public class WaveManager : MonoBehaviour
         }
 
         if (outputs.Count == 0)
+        {
+            Debug.LogWarning("No rules fired! Returning normalMultiplier.");
             return normalMultiplier;
+        }
 
         return FuzzyCalculation.DefuzzifyCentroid(outputs, strengths);
     }
-
     void ApplyDifficultyToEnemies(float multiplier)
     {
         if (enemyManager == null)
@@ -219,8 +222,8 @@ public class WaveManager : MonoBehaviour
     public void GenerateWaveEnemies()
     {
         int currentwave = GetCurrentWave();
-        currentEnemyCount = baseEnemyCount + (currentwave - 1) * increasePerWave;
-        currentEnemyCount = Mathf.RoundToInt(currentEnemyCount * currentDifficulty);
+        int total = baseEnemyCount + (currentwave - 1) * increasePerWave;
+        total = Mathf.RoundToInt(total * currentDifficulty);
 
         bool isBossWave = currentwave % 5 == 0;
 
@@ -230,44 +233,43 @@ public class WaveManager : MonoBehaviour
 
         if (isBossWave)
         {
-            normalCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.5f, 0.75f));
-            eliteCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.2f, 0.4f));
-            bossCount = currentEnemyCount - normalCount - eliteCount;
+            normalCount = Mathf.RoundToInt(total * Random.Range(0.5f, 0.75f));
+            eliteCount = Mathf.RoundToInt(total * Random.Range(0.2f, 0.4f));
+            bossCount = total - normalCount - eliteCount;
         }
         else
         {
-            normalCount = Mathf.RoundToInt(currentEnemyCount * Random.Range(0.5f, 0.75f));
-            eliteCount = currentEnemyCount - normalCount;
+            normalCount = Mathf.RoundToInt(total * Random.Range(0.5f, 0.75f));
+            eliteCount = total - normalCount;
             bossCount = 0;
         }
 
-        // Check which types actually have prefabs available
-        bool hasNormal = enemyManager.enemyList.Exists(e => e.type == EnemyType.normal);
-        bool hasElite = enemyManager.enemyList.Exists(e => e.type == EnemyType.elite);
-        bool hasBoss = enemyManager.enemyList.Exists(e => e.type == EnemyType.boss);
+        // Redistribute missing types
+        bool hasNormal = enemyManager.enemyList.Exists(e => e.type == EnemyType.NORMAL);
+        bool hasElite = enemyManager.enemyList.Exists(e => e.type == EnemyType.ELITE);
+        bool hasBoss = enemyManager.enemyList.Exists(e => e.type == EnemyType.BOSS);
 
-        // Redistribute counts from missing types to available types
         int leftover = 0;
-
         if (!hasNormal) { leftover += normalCount; normalCount = 0; }
         if (!hasElite) { leftover += eliteCount; eliteCount = 0; }
         if (!hasBoss) { leftover += bossCount; bossCount = 0; }
 
-        // Spread leftover to available types, priority: normal > elite > boss
         if (leftover > 0)
         {
-            if (hasNormal) { normalCount += leftover; leftover = 0; }
-            else if (hasElite) { eliteCount += leftover; leftover = 0; }
-            else if (hasBoss) { bossCount += leftover; leftover = 0; }
-            else Debug.LogWarning("No enemy types available to redistribute " + leftover + " enemies!");
+            if (hasNormal) normalCount += leftover;
+            else if (hasElite) eliteCount += leftover;
+            else if (hasBoss) bossCount += leftover;
+            else Debug.LogWarning("No enemy types to redistribute " + leftover + " enemies!");
         }
 
         currentEnemyCount = normalCount + eliteCount + bossCount;
+        currentEnemySpawn = 0;
 
-        SpawnByType(EnemyType.normal, normalCount);
-        SpawnByType(EnemyType.elite, eliteCount);
-        SpawnByType(EnemyType.boss, bossCount);
+        SpawnByType(EnemyType.NORMAL, normalCount);
+        SpawnByType(EnemyType.ELITE, eliteCount);
+        SpawnByType(EnemyType.BOSS, bossCount);
     }
+
     public void SpawnByType(EnemyType type, int count)
     {
         StartCoroutine(SpawnRoutine(type, count));
@@ -319,21 +321,20 @@ public class WaveManager : MonoBehaviour
 
         switch (type)
         {
-            case EnemyType.normal:
+            case EnemyType.NORMAL:
                 baseInterval = 0.5f;
                 break;
-            case EnemyType.elite:
+            case EnemyType.ELITE:
                 baseInterval = 1.2f;
                 break;
-            case EnemyType.boss:
+            case EnemyType.BOSS:
                 baseInterval = 3f;
                 break;
         }
 
         return baseInterval / currentDifficulty;
     }
-
-    Vector3 GetSpawnPoint()
+        Vector3 GetSpawnPoint()
     {
         int index = Random.Range(0, spawnPoints.Count);
         Vector3 basePos = spawnPoints[index].position;
@@ -364,8 +365,7 @@ public class WaveManager : MonoBehaviour
             basePos.z + offsetZ
         );
     }
-
-
+    
     void ClearAllEnemies()
     {
         foreach (GameObject enemy in spawnedEnemies)

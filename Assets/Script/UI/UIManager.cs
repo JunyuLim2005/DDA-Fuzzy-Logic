@@ -43,8 +43,6 @@ public class UIManager : MonoBehaviour
         UpdateWaveInfo();
     }
 
-    // ©¤©¤ PLAYER: remove base value display ©¤©¤
-
     void BuildPlayerRows()
     {
         foreach (var row in playerRows)
@@ -89,8 +87,6 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // ©¤©¤ ENEMY: show base value instead of current ©¤©¤
-
     void BuildEnemyRows()
     {
         foreach (var row in enemyRows)
@@ -111,7 +107,8 @@ public class UIManager : MonoBehaviour
 
                 EnemyState hpState = enemy.enemyStateList.Find(s => s.varName == "HP");
                 texts[1].text = hpState != null
-                    ? "HP: " + hpState.baseValue.ToString("F1")  // ¡û baseValue
+                    ? "HP: " + hpState.varValue.ToString("F1")   
+                    + " / " + hpState.baseValue.ToString("F1")   
                     : "HP: -";
             }
 
@@ -135,7 +132,8 @@ public class UIManager : MonoBehaviour
             {
                 EnemyState hpState = enemy.enemyStateList.Find(s => s.varName == "HP");
                 texts[1].text = hpState != null
-                    ? "HP: " + hpState.baseValue.ToString("F1")  // ¡û baseValue
+                    ? "HP: " + hpState.varValue.ToString("F1")    
+                    + " / " + hpState.baseValue.ToString("F1")  
                     : "HP: -";
             }
         }

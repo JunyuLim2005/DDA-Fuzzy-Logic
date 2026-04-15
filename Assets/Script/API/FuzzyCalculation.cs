@@ -20,17 +20,17 @@ public static class FuzzyCalculation
 
     public static float Trapezoidal(float x, float a, float b, float c, float d)
     {
-        if (x <= a || x >= d)
+        if (x < a || x > d)     // ← use strict less/greater without equals
             return 0f;
 
-        if (x > a && x < b)
-            return (x - a) / (b - a);
+        if (x >= a && x < b)
+            return (b == a) ? 1f : (x - a) / (b - a);
 
         if (x >= b && x <= c)
             return 1f;
 
-        if (x > c && x < d)
-            return (d - x) / (d - c);
+        if (x > c && x <= d)
+            return (d == c) ? 1f : (d - x) / (d - c);
 
         return 0f;
     }

@@ -5,9 +5,8 @@ public class PlayerStateManager : MonoBehaviour
 {
     public List<PlayerState> playerStateList = new List<PlayerState>();
 
-    void Start()
+    void Awake()  
     {
-        // Binary search ONLY works on sorted lists!
         playerStateList.Sort((a, b) => a.varName.CompareTo(b.varName));
     }
     public PlayerState FindPlayerState(string name)
@@ -22,7 +21,6 @@ public class PlayerStateManager : MonoBehaviour
 
             if (comparison == 0)
             {
-                Debug.Log("Found: " + playerStateList[mid].varValue);
                 return playerStateList[mid];
             }
 

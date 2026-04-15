@@ -651,6 +651,7 @@ GameObject:
   - component: {fileID: 823793013}
   - component: {fileID: 823793012}
   - component: {fileID: 823793015}
+  - component: {fileID: 823793016}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -776,6 +777,25 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &823793016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823793011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c78fb93689a98a499993013e3c72b12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraEdgeScroll
+  scrollSpeed: 20
+  edgeThreshold: 20
+  useBounds: 1
+  minX: -9999999
+  maxX: 9999999
+  minZ: -9999999
+  maxZ: 9999999
 --- !u!1 &836030001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1702,59 +1722,155 @@ MonoBehaviour:
       fuzzyType: 1
       a: 0
       b: 0
-      c: 30
-      d: 50
+      c: 50
+      d: 100
     medium:
       fuzzyType: 0
-      a: 30
-      b: 50
-      c: 70
+      a: 50
+      b: 150
+      c: 300
       d: 0
     high:
       fuzzyType: 1
-      a: 50
-      b: 70
-      c: 100
-      d: 100
+      a: 200
+      b: 300
+      c: 9999
+      d: 9999
   - playerStateName: Coin
     low:
       fuzzyType: 1
       a: 0
       b: 0
-      c: 15
-      d: 30
+      c: 200
+      d: 400
     medium:
       fuzzyType: 0
-      a: 15
-      b: 35
-      c: 50
+      a: 200
+      b: 500
+      c: 800
       d: 0
     high:
       fuzzyType: 1
-      a: 50
-      b: 70
-      c: 100
-      d: 100
+      a: 600
+      b: 900
+      c: 9999
+      d: 9999
   - playerStateName: Wave
     low:
       fuzzyType: 1
-      a: 1
-      b: 1
+      a: 0
+      b: 0
       c: 5
       d: 8
     medium:
       fuzzyType: 0
       a: 5
-      b: 10
-      c: 15
+      b: 12
+      c: 20
       d: 0
     high:
       fuzzyType: 1
-      a: 12
-      b: 15
-      c: 20
-      d: 20
-  rules: []
+      a: 15
+      b: 20
+      c: 999
+      d: 999
+  rules:
+  - ruleName: Early mercy
+    groups:
+    - groupName: Early mercy
+      conditions:
+      - inputIndex: 2
+        level: 0
+    output: 0
+  - ruleName: Player thriving
+    groups:
+    - groupName: Player thriving
+      conditions:
+      - inputIndex: 0
+        level: 2
+      - inputIndex: 1
+        level: 2
+    output: 2
+  - ruleName: Player struggling badly
+    groups:
+    - groupName: Player struggling badly
+      conditions:
+      - inputIndex: 0
+        level: 0
+      - inputIndex: 1
+        level: 0
+    output: 0
+  - ruleName: ' Rich but fragile'
+    groups:
+    - groupName: ' Rich but fragile'
+      conditions:
+      - inputIndex: 0
+        level: 0
+      - inputIndex: 1
+        level: 2
+    output: 1
+  - ruleName: Healthy but broke
+    groups:
+    - groupName: Healthy but broke
+      conditions:
+      - inputIndex: 0
+        level: 2
+      - inputIndex: 1
+        level: 0
+    output: 1
+  - ruleName: Late game ramp
+    groups:
+    - groupName: Late game ramp
+      conditions:
+      - inputIndex: 2
+        level: 2
+      - inputIndex: 0
+        level: 1
+    output: 2
+  - ruleName: Late game punish
+    groups:
+    - groupName: Late game punish
+      conditions:
+      - inputIndex: 2
+        level: 2
+      - inputIndex: 1
+        level: 2
+    output: 2
+  - ruleName: ' Late game rescue'
+    groups:
+    - groupName: ' Late game rescue'
+      conditions:
+      - inputIndex: 2
+        level: 2
+      - inputIndex: 0
+        level: 0
+    output: 0
+  - ruleName: Mid game tension
+    groups:
+    - groupName: Mid game tension
+      conditions:
+      - inputIndex: 0
+        level: 1
+      - inputIndex: 1
+        level: 1
+      - inputIndex: 2
+        level: 1
+    output: 1
+  - ruleName: Desperate survival
+    groups:
+    - groupName: Grp 1
+      conditions:
+      - inputIndex: 0
+        level: 0
+      - inputIndex: 2
+        level: 1
+    - groupName: Grp 2
+      conditions:
+      - inputIndex: 0
+        level: 0
+      - inputIndex: 1
+        level: 0
+    output: 0
   baseEnemyCount: 10
   increasePerWave: 2
   currentEnemyCount: 0
@@ -1954,8 +2070,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 140}
-  m_SizeDelta: {x: 400, y: 300}
+  m_AnchoredPosition: {x: -381.07208, y: -5.031296}
+  m_SizeDelta: {x: 317.8474, y: 38.6056}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1673659578
 MonoBehaviour:

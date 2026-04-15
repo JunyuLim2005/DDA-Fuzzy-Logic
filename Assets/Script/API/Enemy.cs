@@ -4,7 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 
-public enum EnemyType { normal, elite, boss }
+public enum EnemyType { NORMAL, ELITE, BOSS }
 [System.Serializable]
 public class Enemy
 {
