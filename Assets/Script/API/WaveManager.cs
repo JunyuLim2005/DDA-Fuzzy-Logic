@@ -207,15 +207,17 @@ public class WaveManager : MonoBehaviour
     }
     void ApplyDifficultyToEnemies(float multiplier)
     {
-        if (enemyManager == null)
-            return;
+        if (enemyManager == null) return;
 
         foreach (Enemy enemy in enemyManager.enemyList)
         {
-            foreach (EnemyState state in enemy.enemyStateList)
-            {
-                state.varValue = state.baseValue * multiplier;
-            }
+            EnemyState hp = enemy.FindEnemyState("HP");
+            EnemyState speed = enemy.FindEnemyState("RunSpeed");
+            EnemyState dmg = enemy.FindEnemyState("DamageGiven");
+
+            if (hp != null) hp.varValue = hp.baseValue * multiplier;
+            if (speed != null) speed.varValue = speed.baseValue * multiplier;
+            if (dmg != null) dmg.varValue = dmg.baseValue * multiplier;
         }
     }
 
@@ -277,44 +279,33 @@ public class WaveManager : MonoBehaviour
 
     IEnumerator SpawnRoutine(EnemyType type, int count)
     {
-        if (count <= 0)
-            yield break;
+        if (count <= 0) yield break;
 
-        List<Enemy> typeEnemies =
-            enemyManager.enemyList.FindAll(e => e.type == type);
-
-        if (typeEnemies.Count == 0)
-            yield break;
+        List<Enemy> typeEnemies = enemyManager.enemyList.FindAll(e => e.type == type);
+        if (typeEnemies.Count == 0) yield break;
 
         for (int i = 0; i < count; i++)
         {
-            Enemy randomEnemy =
-                typeEnemies[Random.Range(0, typeEnemies.Count)];
+            Enemy randomEnemy = typeEnemies[Random.Range(0, typeEnemies.Count)];
 
             Vector3 spawnPos;
             int attempts = 0;
-
             do
             {
                 spawnPos = GetSpawnPoint();
-
                 attempts++;
-
             } while (Physics.CheckSphere(spawnPos, 0.5f) && attempts < 10);
 
-            GameObject enemyObj = Instantiate(randomEnemy.prefab,spawnPos,Quaternion.identity);
-            Collider col = enemyObj.GetComponent<Collider>();
-            if (col != null)
-            {
-                enemyObj.transform.position = new Vector3(spawnPos.x, spawnPos.y , spawnPos.z);
-            }
+            GameObject enemyObj = Instantiate(randomEnemy.prefab, spawnPos, Quaternion.identity);
+
+            randomEnemy.InitializePrefab(enemyObj);
+
             spawnedEnemies.Add(enemyObj);
             currentEnemySpawn++;
 
             yield return new WaitForSeconds(GetSpawnInterval(type));
         }
     }
-
     float GetSpawnInterval(EnemyType type)
     {
         float baseInterval = 1f;
@@ -381,11 +372,8 @@ public class WaveManager : MonoBehaviour
     {
         return (int)playerStateManager.FindPlayerState("Wave").varValue;
     }
-
-    IEnumerator EnablePhysicsAfterDelay(Rigidbody rb, float delay)
+    public void OnEnemyDied(GameObject enemy)
     {
-        yield return new WaitForSeconds(delay);
-        if (rb != null)
-            rb.isKinematic = false;
+        spawnedEnemies.Remove(enemy);
     }
 }

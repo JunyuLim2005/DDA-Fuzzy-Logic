@@ -1,16 +1,14 @@
-
 using NUnit.Framework;
 using UnityEngine;
 using System.Collections.Generic;
 
-
 public enum EnemyType { NORMAL, ELITE, BOSS }
+
 [System.Serializable]
 public class Enemy
 {
     public string name;
     public GameObject prefab;
-    
     public EnemyType type;
     public List<EnemyState> enemyStateList = new List<EnemyState>();
 
@@ -25,17 +23,14 @@ public class Enemy
             int comparison = string.Compare(enemyStateList[mid].varName, name);
 
             if (comparison == 0)
-            {
-                Debug.Log("Found: " + enemyStateList[mid].varValue);
                 return enemyStateList[mid];
-            }
 
             if (comparison < 0)
                 low = mid + 1;
             else
                 high = mid - 1;
         }
-        Debug.Log("State not found.");
+        Debug.Log("State not found: " + name);
         return null;
     }
 
@@ -44,5 +39,35 @@ public class Enemy
         EnemyState state = FindEnemyState(name);
         if (state == null) return;
         state.varValue = value;
+    }
+
+    public void InitializePrefab(GameObject instance)
+    {
+        EnemyHealth health = instance.GetComponent<EnemyHealth>();
+        if (health != null)
+        {
+            EnemyState hpState = FindEnemyState("HP");
+            float hp = hpState != null ? hpState.varValue : 100f;
+            health.Initialize(hp);
+        }
+        else Debug.LogWarning("EnemyHealth missing on: " + name);
+
+        EnemyController controller = instance.GetComponent<EnemyController>();
+        if (controller != null)
+        {
+            EnemyState speedState = FindEnemyState("RunSpeed");
+            float speed = speedState != null ? speedState.varValue : 3f;
+            controller.Initialize(speed);
+        }
+        else Debug.LogWarning("EnemyController missing on: " + name);
+
+        EnemyAttack attack = instance.GetComponent<EnemyAttack>();
+        if (attack != null)
+        {
+            EnemyState dmgState = FindEnemyState("DamageGiven");
+            float dmg = dmgState != null ? dmgState.varValue : 10f;
+            attack.Initialize(dmg);
+        }
+        else Debug.LogWarning("EnemyAttack missing on: " + name);
     }
 }
