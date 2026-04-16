@@ -48,7 +48,9 @@ public class Enemy
         {
             EnemyState hpState = FindEnemyState("HP");
             float hp = hpState != null ? hpState.varValue : 100f;
-            health.Initialize(hp);
+            EnemyState coinState = FindEnemyState("Coin");
+            float coin = coinState != null ? coinState.varValue : 100f;
+            health.Initialize(hp,coin);
         }
         else Debug.LogWarning("EnemyHealth missing on: " + name);
 

@@ -4,11 +4,13 @@ public class EnemyHealth : MonoBehaviour
 {
     public float maxHP;
     public float currentHP;
+    public float coin;
 
-    public void Initialize(float hp)
+    public void Initialize(float hp,float coin)
     {
         maxHP = hp;
         currentHP = hp;
+        this.coin=coin;
     }
 
     public void TakeDamage(float amount)

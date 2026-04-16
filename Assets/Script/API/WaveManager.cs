@@ -374,6 +374,11 @@ public class WaveManager : MonoBehaviour
     }
     public void OnEnemyDied(GameObject enemy)
     {
+        PlayerState coin = playerStateManager.FindPlayerState("Coin");
+        if (coin != null)
+        {
+            coin.varValue += enemy.GetComponentInChildren<EnemyHealth>().coin;
+        }
         spawnedEnemies.Remove(enemy);
     }
 }

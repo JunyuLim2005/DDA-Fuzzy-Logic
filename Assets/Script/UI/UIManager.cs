@@ -111,9 +111,17 @@ void BuildPlayerRows()
             {
                 texts[0].text = enemy.name + "  [" + enemy.type.ToString() + "]";
                 EnemyState hpState = enemy.enemyStateList.Find(s => s.varName == "HP");
+                EnemyState speedState = enemy.enemyStateList.Find(s => s.varName == "RunSpeed");
+                EnemyState dmgState = enemy.enemyStateList.Find(s => s.varName == "DamageGiven");
                 texts[1].text = hpState != null
                     ? "HP: " + hpState.varValue.ToString("F1") + " / " + hpState.baseValue.ToString("F1")
                     : "HP: -";
+                texts[1].text += speedState != null
+                    ? " SPD: " + speedState.varValue.ToString("F1") + " / " + speedState.baseValue.ToString("F1")
+                    : "SPD: -";
+                texts[1].text += dmgState != null
+                    ? " DMG: " + dmgState.varValue.ToString("F1") + " / " + dmgState.baseValue.ToString("F1")
+                    : "DMG: -";
             }
             enemyRows.Add(row);
         }
@@ -137,10 +145,17 @@ void BuildPlayerRows()
             if (texts.Length >= 2)
             {
                 EnemyState hpState = enemy.enemyStateList.Find(s => s.varName == "HP");
+                EnemyState speedState = enemy.enemyStateList.Find(s => s.varName == "RunSpeed");
+                EnemyState dmgState = enemy.enemyStateList.Find(s => s.varName == "DamageGiven");
                 texts[1].text = hpState != null
-                    ? "HP: " + hpState.varValue.ToString("F1")    
-                    + " / " + hpState.baseValue.ToString("F1")  
+                    ? "HP: " + hpState.varValue.ToString("F1") + " / " + hpState.baseValue.ToString("F1")
                     : "HP: -";
+                texts[1].text += speedState != null
+                    ? " SPD: " + speedState.varValue.ToString("F1") + " / " + speedState.baseValue.ToString("F1")
+                    : "SPD: -";
+                texts[1].text += dmgState != null
+                    ? " DMG: " + dmgState.varValue.ToString("F1") + " / " + dmgState.baseValue.ToString("F1")
+                    : "DMG: -";
             }
         }
     }
