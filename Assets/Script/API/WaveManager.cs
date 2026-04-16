@@ -294,7 +294,7 @@ public class WaveManager : MonoBehaviour
             {
                 spawnPos = GetSpawnPoint();
                 attempts++;
-            } while (Physics.CheckSphere(spawnPos, 0.5f) && attempts < 10);
+            } while (Physics.CheckSphere(spawnPos, 0.1f) && attempts < 10);
 
             GameObject enemyObj = Instantiate(randomEnemy.prefab, spawnPos, Quaternion.identity);
 
@@ -313,50 +313,24 @@ public class WaveManager : MonoBehaviour
         switch (type)
         {
             case EnemyType.NORMAL:
-                baseInterval = 0.5f;
+                baseInterval = 1.0f;
                 break;
             case EnemyType.ELITE:
-                baseInterval = 1.2f;
+                baseInterval = 2.0f;
                 break;
             case EnemyType.BOSS:
-                baseInterval = 3f;
+                baseInterval = 4f;
                 break;
         }
 
         return baseInterval / currentDifficulty;
     }
-        Vector3 GetSpawnPoint()
+    Vector3 GetSpawnPoint()
     {
         int index = Random.Range(0, spawnPoints.Count);
-        Vector3 basePos = spawnPoints[index].position;
-
-        float spacing = 2.5f;
-        int cols = 8;  // wider formation
-
-        int row = spawnIndex / cols;
-        int col = spawnIndex % cols;
-
-        // Center horizontally
-        float offsetX = (col - cols / 2f) * spacing;
-        float offsetZ = row * spacing;
-
-        // Alternate rows offset (staggered like real army formation)
-        if (row % 2 == 1)
-            offsetX += spacing * 0.5f;
-
-        // Small jitter so it looks natural not robotic
-        offsetX += Random.Range(-0.3f, 0.3f);
-        offsetZ += Random.Range(-0.3f, 0.3f);
-
-        spawnIndex++;
-
-        return new Vector3(
-            basePos.x + offsetX,
-            basePos.y,
-            basePos.z + offsetZ
-        );
+        return spawnPoints[index].position;
     }
-    
+
     void ClearAllEnemies()
     {
         foreach (GameObject enemy in spawnedEnemies)
