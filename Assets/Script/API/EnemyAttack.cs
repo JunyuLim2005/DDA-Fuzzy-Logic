@@ -3,7 +3,7 @@ using UnityEngine;
 public class EnemyAttack : MonoBehaviour
 {
     public float damageGiven;
-    private float attackRange = 2f; // keep it tight
+    private float attackRange = 10f; // keep it tight
     private EnemyController controller;
     PlayerStateManager player;
     public void Initialize(float damage)
