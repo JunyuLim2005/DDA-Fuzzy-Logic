@@ -25,6 +25,7 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI waveText;
     public TextMeshProUGUI difficultyText;
     public TextMeshProUGUI enemyCountText;
+    private string difficutyFormat;
 
     private List<GameObject> playerRows = new List<GameObject>();
     private List<GameObject> enemyRows = new List<GameObject>();
@@ -169,8 +170,25 @@ void BuildPlayerRows()
         if (waveText != null)
             waveText.text = "Wave: " + (waveState != null ? waveState.varValue.ToString("F0") : "?");
 
+        
+        switch (waveManager.currentDifficulty)
+        {
+            case float d when d < 0.8f:
+                difficutyFormat = "Easy";
+                break;
+            case float d when d < 1.4f:
+                difficutyFormat = "Medium";
+                break;
+            case float d when d < 2f:
+                difficutyFormat = "Hard";
+                break;
+            default:
+                difficutyFormat = "Insane";
+                break;
+        }
         if (difficultyText != null)
-            difficultyText.text = "Difficulty: " + waveManager.currentDifficulty.ToString("F2");
+            difficultyText.text = "Difficulty: " + waveManager.currentDifficulty.ToString("F2") + " (" + difficutyFormat + ")";
+
 
         if (enemyCountText != null)
             enemyCountText.text = "Enemies: " + waveManager.currentEnemySpawn
