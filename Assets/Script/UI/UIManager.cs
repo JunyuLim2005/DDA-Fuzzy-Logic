@@ -26,6 +26,7 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI difficultyText;
     public TextMeshProUGUI enemyCountText;
     private string difficutyFormat;
+    
 
     private List<GameObject> playerRows = new List<GameObject>();
     private List<GameObject> enemyRows = new List<GameObject>();
@@ -192,7 +193,8 @@ void BuildPlayerRows()
 
         if (enemyCountText != null)
             enemyCountText.text = "Enemies: " + waveManager.currentEnemySpawn
-                                + " / " + waveManager.currentEnemyCount;
+                                + " / " + waveManager.currentEnemyCount + " = ( " + waveManager.baseEnemyCount + " + ( " + waveManager.GetCurrentWave() + " - 1 ) * " + waveManager.increasePerWave +" ) * " + waveManager.currentDifficulty ;
+          
     }
 
     public void OnWaveStart()
